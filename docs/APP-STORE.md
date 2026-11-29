@@ -78,7 +78,7 @@ bash scripts/tool.sh store-site
 
 旧文章中的“只准备 6.5/6.9 英寸”清单不能直接套用新页面。Header/Search Results 是可选素材；新 iPhone Duo 截图到 2027 年 4 月才成为必需项。提交当天仍须以后台实际提示和[截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)、[素材说明](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-your-app-store-assets)、[发布说明](https://developer.apple.com/help/app-store-connect/release-notes/)核对。
 
-## 全球上架的当前事实与待办
+## 全球上架现状与待办
 
 1. 专用支持邮箱设有自动转发并保留原邮件。凭据与转发配置保存在私有凭据库，仓库不保存密码或验证码。
 2. 免费发布与 DSA 非商家声明在商业活动变化时须重新评估。
