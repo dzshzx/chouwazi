@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tool/ 的 Go 模块门禁：版本断言、gofmt、go vet、staticcheck、函数认知复杂度上限与 go test。
+# tool/ 的 Go 模块检查：版本断言、gofmt、go vet、staticcheck、函数认知复杂度上限与 go test。
 # 用法：bash scripts/check-go.sh（scripts/check.sh 调用它）。兼容 macOS 自带的 bash 3.2。
 # go 直接用 PATH 上的（本机的 go，CI 由 setup-go 按 tool/go.mod 安装），不设 GOTOOLCHAIN。
 set -euo pipefail

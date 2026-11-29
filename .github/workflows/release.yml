@@ -1,8 +1,8 @@
 name: Release
 # 发版：gh workflow run release.yml --ref main -f bump=patch。版本号由最高的纯 vX.Y.Z tag 按 bump 算出，
 # 构建号由版本号按固定公式算出（scripts/release-version.sh），只在构建时传给 Flutter，不提交回仓库。
-# 共享源码门禁（scripts/check.sh）与平台无关，只在 Linux 的 gate 作业里跑，且只在输入 gate 打开时跑（-f gate=true）：
-# 默认不跑，每个提交合入时已过 wt land 的门禁，手动触发的 build.yml 也跑它。打开时没过就不发布。
+# 共享源码检查（scripts/check.sh）与平台无关，只在 Linux 的 gate 作业里跑，且只在输入 gate 打开时跑（-f gate=true）：
+# 默认不跑，每个提交合入时已过 wt land 的检查，手动触发的 build.yml 也跑它。打开时没过就不发布。
 # dry_run 走 dry-run 作业（与 gate 并行）：带新版本号构建未签名的 iOS 包并核对版本，不进受保护环境、不签名、不打 tag、不上传。
 # 正式发版走 publish 作业（gate 通过或没打开时）：在受保护环境里算版本、签名并核对 IPA，通过后才打 tag、上传。
 on:
@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       gate:
-        description: 跑全量门禁；默认不跑，合入门禁与每晚 CI 已查过
+        description: 跑全量检查；默认不跑，合入前检查与每晚 CI 已查过
         type: boolean
         default: false
 permissions:
