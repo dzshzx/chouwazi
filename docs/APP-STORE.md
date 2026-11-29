@@ -1,6 +1,6 @@
 # 抽袜子：App Store 发布与审核
 
-核对日期：2026-10-09；上架与供应状态 2026-10-14 复核。目标为全球供应，包含中国大陆。本文把官方规则、开发者自述和本项目的待办分别记录；社区成功经历不构成审核或备案豁免保证。
+核对日期：2026-10-09；上架与发行范围 2026-10-14 复核。目标为全球上架，包含中国大陆。本文把官方规则、开发者自述和本项目的待办分别记录；社区成功经历不构成审核或备案豁免保证。
 
 ## 当前状态与材料入口
 
@@ -12,7 +12,7 @@
 - App Store Connect 已保存 1.0.4 的三语名称、副标题、描述和关键词，以及版权、Utilities 主类目和无需审核登录的设置；三语支持与隐私的六个链接已填入。专用审核联系方式与公开邮箱分开。年龄问卷按实际功能完成，常规分级为 4+（地区分级以后台为准）；内容权利声明已保存，Data Not Collected 隐私标签已发布。
 - 1.0.4 (5) 已于 2026-10-11 22:46（Asia/Shanghai）获批，并按 `AFTER_APPROVAL` 自动发布。
 - 首次送审收到 `Guideline 2.1 - Information Needed`，补交完整六项说明与真机录屏后获批，定稿见[仓库审核备注](../store/review-notes.txt)。软件上限 10 指与真机实际触点能力的区别已在备注中说明，设备证据见 [iOS 实测记录](../ios/DEVICE-TESTING.md#2026-10-09-实测记录)。
-- 免费发布，175 个国家和地区供应，包含中国大陆；大陆上架不等于备案适用性已获确认。DSA 按个人非商家声明。iOS 分发设备为 iPhone、iPad；需要实体多指触屏，不启用 Mac 或 Apple Vision Pro 分发。
+- 免费发布，在 175 个国家和地区上架，包含中国大陆；大陆上架不等于备案适用性已获确认。DSA 按个人非商家声明。iOS 分发设备为 iPhone、iPad；需要实体多指触屏，不启用 Mac 或 Apple Vision Pro 分发。
 
 Apple 的[必填属性表](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)与[版本信息说明](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)是字段依据。隐私入口等代码变更后须重新构建并增加构建号。
 
@@ -22,7 +22,7 @@ Apple 的[必填属性表](https://developer.apple.com/help/app-store-connect/re
 
 工信部通知要求在境内从事 App 互联网信息服务的主办者备案，已有网站备案主体可补充 App 信息；网站备案号不能直接当成本 App 已备案的证明。官方通知未直接给出本项目这种纯本地随机选择应用的个案判定。[工信部通知](https://www.gov.cn/zhengce/zhengceku/202308/content_6897341.htm)、[工信部解读](https://wap.miit.gov.cn/zwgk/zcjd/art/2023/art_39b4f1acc36745b98478e0ec3e07128d.html)
 
-Apple 当前说明是“部分 App”需要 ICP 信息；腾讯备案渠道 FAQ 则明确把上应用商店的单机离线 App 纳入办理口径。应向 Apple 确认本 App 的大陆供应要求，再向原接入商或所在地管局核对真实填报方式。备案表的后台域名应反映真实接入；本 App 没有业务服务器，隐私政策网站仅提供网页。[Apple App 信息](https://developer.apple.com/cn/help/app-store-connect/reference/app-information/app-information/)、[腾讯 FAQ](https://cloud.tencent.cn/document/product/243/97691)、[阿里 FAQ](https://help.aliyun.com/zh/icp-filing/basic-icp-service/support/basics-about-icp-filling-for-apps)
+Apple 当前说明是“部分 App”需要 ICP 信息；腾讯备案渠道 FAQ 则明确把上应用商店的单机离线 App 纳入办理口径。应向 Apple 确认本 App 的中国大陆上架要求，再向原接入商或所在地管局核对真实填报方式。备案表的后台域名应反映真实接入；本 App 没有业务服务器，隐私政策网站仅提供网页。[Apple App 信息](https://developer.apple.com/cn/help/app-store-connect/reference/app-information/app-information/)、[腾讯 FAQ](https://cloud.tencent.cn/document/product/243/97691)、[阿里 FAQ](https://help.aliyun.com/zh/icp-filing/basic-icp-service/support/basics-about-icp-filling-for-apps)
 
 本 App 的核心用途是多人同时触屏后随机选出一位。产品定位为离线随机选择工具，商店主类目采用 Utilities（工具）；按这一真实用途准备描述、截图及审核说明。[Apple 类目说明](https://developer.apple.com/app-store/categories/)
 
@@ -43,7 +43,7 @@ Apple 当前说明是“部分 App”需要 ICP 信息；腾讯备案渠道 FAQ 
 | 支持 URL、版权、审核联系人 | 版权署名 `dzshzx`；审核联系人与公开邮箱用途分开 |
 | iPhone/iPad 截图 | 当前应用真实运行画面，三语首页、抽选结果与隐私页 |
 | 审核备注与演示 | 完整六项说明，以及从启动到抽选、再次抽选和隐私页的真机录屏 |
-| 价格、全球供应与发布方式 | 175 个国家和地区免费供应，包含中国大陆 |
+| 价格、发行地区与发布方式 | 在 175 个国家和地区免费上架，包含中国大陆 |
 | App Preview、推广文字、Marketing URL、自定义 EULA | 可选，不是首次送审的必填项；暂不制作 |
 | Product page Header / Search Results 创意素材 | 与截图独立，Apple 明确列为可选；暂不制作 |
 
@@ -78,7 +78,7 @@ bash scripts/tool.sh store-site
 
 旧文章中的“只准备 6.5/6.9 英寸”清单不能直接套用新页面。Header/Search Results 是可选素材；新 iPhone Duo 截图到 2027 年 4 月才成为必需项。提交当天仍须以后台实际提示和[截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)、[素材说明](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-your-app-store-assets)、[发布说明](https://developer.apple.com/help/app-store-connect/release-notes/)核对。
 
-## 全球供应的当前事实与待办
+## 全球上架的当前事实与待办
 
 1. 专用支持邮箱设有自动转发并保留原邮件。凭据与转发配置保存在私有凭据库，仓库不保存密码或验证码。
 2. 免费发布与 DSA 非商家声明在商业活动变化时须重新评估。
@@ -86,7 +86,7 @@ bash scripts/tool.sh store-site
 
 个人会员、免费发布都不自动等于欧盟 DSA 的 non-trader。Apple 以实际商业活动和意图自评；trader 的个人联系资料会公开。若 Business 页面出现中国国务院第 810 号令身份信息提示，也须按实际情况处理，这与应用收集用户数据是不同事项。[DSA 自评](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)、[中国开发者信息](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-information-for-state-council-decree-no-810)
 
-全球供应目标包含中国大陆，按工具类目的实际功能、年龄问卷和后台提示核对地区要求。应用没有账号，适用义务应结合实际功能判断。[Apple 年龄保障说明](https://developer.apple.com/support/age-assurance)
+全球上架目标包含中国大陆，按工具类目的实际功能、年龄问卷和后台提示核对地区要求。应用没有账号，适用义务应结合实际功能判断。[Apple 年龄保障说明](https://developer.apple.com/support/age-assurance)
 
 ## 社区一手经验：可借鉴与不能推断的部分
 
@@ -96,7 +96,7 @@ bash scripts/tool.sh store-site
 | --- | --- | --- |
 | 2024-07-28，V2EX jamesdd：[离线 iOS app 也需要 ICP？](https://www.v2ex.com/t/1060673) | 明说不联网、无服务器，送审仍被要求备案号；没有公布解决结果 | 不能把“纯离线”视为后台自动放行；类目和最终判定未知 |
 | 2024-12-15/16，V2EX Eyon：[首个计算器上架](https://www.v2ex.com/t/1097690) | 本地计算器已上线；作者走腾讯云域名/实例备案，称约七个工作日；曾因模仿官方界面被拒 | 个人小工具有成功路径；时长和购买实例是该个案，不是所有人的法定要求 |
-| 2025-06-28/29，V2EX CL7：[调整定价触发国区缺备案号](https://www.v2ex.com/t/1141681) | 原本可销售，后因备案字段失去大陆供应；有内购，申诉结果未知 | 旧版曾上线不等于以后修改地区/定价仍可免补材料；不是纯离线可比样本 |
+| 2025-06-28/29，V2EX CL7：[调整定价触发国区缺备案号](https://www.v2ex.com/t/1141681) | 原本可销售，后因缺少备案字段从中国大陆区下架；有内购，申诉结果未知 | 旧版曾上线不等于以后修改地区/定价仍可免补材料；不是纯离线可比样本 |
 | 2024-11-05，Reddit Thin-Ad9372：[多次最低功能拒绝](https://www.reddit.com/r/iOSProgramming/comments/1gk5nle/app_keeps_getting_rejected_for_minimal_use/) | 图书推荐 App 五次被拒，涉及 4.2.2 和截图；没有后续通过结果 | 让审核员能理解实际用途，必要时给视频；不能据此预测抽袜子一定被拒 |
 | 2025-04-03，Reddit HamsterBaseMaster：[六次拒绝后获批](https://www.reddit.com/r/iOSProgramming/comments/1jq44yf/the_app_was_rejected_6_times_before_finally/) | 说明原创性、购买路径及被误解的功能后获批 | 对具体问题给证据；作者对框架导致误判的猜测不是 Apple 结论 |
 | 2025-04-24—05-03，Reddit obolli：[首次上架讨论](https://www.reddit.com/r/iOSProgramming/comments/1k6so1m/experienced_ios_devs_what_are_your_tips_to_get/)、[本人通过回报](https://www.reddit.com/r/iOSProgramming/comments/1k6so1m/comment/mqdxyza/) | 单一功能、无付费墙的首款 App 后来获批，未披露产品细节 | 功能聚焦不是必然被拒；不能据此保证首次通过 |

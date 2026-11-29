@@ -65,7 +65,7 @@ openssl pkcs12 -export \
 
 先在仓库 Settings → Environments 创建 `testflight`，将 Deployment branches and tags 设为 **Selected branches and tags → `main`**，只允许该分支。
 把以下值加入此 **Environment 的 secrets**，不另放同名 Repository secrets，以便分支规则保护凭据。
-还应保护 `main` 的写入权限，并在 CI 或签名流程合入前完成非作者检查。
+还应保护 `main` 的写入权限，并在合入 CI 或签名流程改动前由他人复核。
 
 | Secret | 内容 |
 | --- | --- |
