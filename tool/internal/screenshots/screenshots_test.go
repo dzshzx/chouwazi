@@ -20,7 +20,7 @@ import (
 	"github.com/coder/websocket"
 )
 
-// The fixture pins the exact expression text sent to the VM service for a known geometry.
+// 该用例验证已知视图尺寸下发送给 VM 服务的表达式文本完全一致。
 func TestTouchExpressionMatchesFixture(t *testing.T) {
 	width, height, top, bottom := 402.0, 874.0, 62.0, 34.0
 	content := height - top - bottom
@@ -183,7 +183,7 @@ func iccChunk(t *testing.T, profile []byte) chunk {
 	return chunk{"iCCP", append([]byte("Display P3\x00\x00"), compressed.Bytes()...)}
 }
 
-// screenshot is a small synthetic screen whose pixel (2, 1) has the given alpha.
+// screenshot 生成一个小型合成测试图像，其坐标 (2, 1) 处的像素使用指定透明度。
 func screenshot(alpha uint8) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, 6, 4))
 	for y := range 4 {
@@ -201,7 +201,7 @@ func TestOpaquePNG(t *testing.T) {
 	profile := []byte("synthetic icc profile")
 	gamma := chunk{"gAMA", []byte{0, 0, 0xb1, 0x8f}}
 	text := chunk{"tEXt", []byte("Comment\x00private")}
-	// An opaque image would be encoded as RGB, so write a real RGBA file by hand.
+	// 全不透明图像默认会被编码为 RGB，因此手动构造真实的 RGBA 文件。
 	rgba := screenshot(255)
 	writeRGBA(t, path, rgba, iccChunk(t, profile), gamma, text)
 	if _, err := OpaquePNG(path, 6, 4); err != nil {
@@ -240,10 +240,10 @@ func TestOpaquePNG(t *testing.T) {
 	}
 }
 
-// writeRGBA writes img as an 8-bit RGBA PNG (color type 6) even when every pixel is opaque.
+// writeRGBA 即使在所有像素都不透明的情况下，也将 img 写为 8 位 RGBA PNG（色彩类型 6）。
 func writeRGBA(t *testing.T, path string, img *image.NRGBA, extra ...chunk) {
 	t.Helper()
-	// A pixel with alpha 254 makes the encoder choose RGBA.
+	// 将一个像素的透明度设为 254，促使编码器选用 RGBA 格式。
 	marked := screenshot(254)
 	var encoded bytes.Buffer
 	if err := png.Encode(&encoded, marked); err != nil {
@@ -253,7 +253,7 @@ func writeRGBA(t *testing.T, path string, img *image.NRGBA, extra ...chunk) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Keep that RGBA header (color type 6) and write img's pixels as unfiltered scanlines.
+	// 保留该 RGBA 文件头（色彩类型 6），并将 img 的像素按无滤波扫描行写入。
 	var scanlines bytes.Buffer
 	for y := range 4 {
 		scanlines.WriteByte(0)
@@ -304,7 +304,7 @@ func TestOpaquePNGRefusals(t *testing.T) {
 	}
 }
 
-// fakeVM serves the subset of the Dart VM service protocol the client uses.
+// fakeVM 模拟客户端用到的 Dart VM 服务协议子集。
 func fakeVM(t *testing.T, mounted int, evaluateError bool) string {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		connection, err := websocket.Accept(w, r, nil)
@@ -347,7 +347,7 @@ func fakeVM(t *testing.T, mounted int, evaluateError bool) string {
 				}
 				result = map[string]any{"type": "@Instance", "kind": "Bool", "valueAsString": value}
 			}
-			// An unrelated event first: the client must wait for its own response id.
+			// 先发送一条无关事件：客户端必须等待与自身请求 id 匹配的响应。
 			noise, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "method": "streamNotify", "params": map[string]any{}})
 			connection.Write(ctx, websocket.MessageText, noise)
 			reply, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": request.ID, "result": result})

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Check the actual iOS app bundles have the shared app, privacy manifest and localized names,
-# and that a device build carries no debug network service. Runs on macOS (plutil).
-# Usage: bash scripts/check-ios.sh <Runner.app>...
-# With RELEASE_VERSION and RELEASE_BUILD set (release.yml), each app must carry that version and build.
+# 检查实际生成的 iOS 应用包是否包含共享应用资源、隐私清单和多语言名称，
+# 并确认真机构建未携带调试网络服务。需在 macOS 上通过 plutil 运行。
+# 用法：bash scripts/check-ios.sh <Runner.app>...
+# 若设置了 RELEASE_VERSION 与 RELEASE_BUILD（release.yml），每个应用包的版本号与构建号必须与之匹配。
 set -euo pipefail
 fail() {
   echo "$1" >&2
   exit 1
 }
-# value APP KEYPATH prints a string or number from Info.plist; has APP KEYPATH tests presence of any type.
+# value APP KEYPATH 从 Info.plist 输出字符串或数值；has APP KEYPATH 检查任意类型的键是否存在。
 value() { plutil -extract "$2" raw -o - "$1/Info.plist"; }
 has() { plutil -extract "$2" xml1 -o - "$1/Info.plist" >/dev/null 2>&1; }
 

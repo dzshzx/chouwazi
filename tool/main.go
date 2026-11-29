@@ -1,9 +1,9 @@
-// Command chouwazi-tool holds the repository's build helpers. Run it through
-// scripts/tool.sh, which builds it and runs it from the repository root:
+// Command chouwazi-tool 包含仓库的构建辅助命令。请通过 scripts/tool.sh 运行，
+// 该脚本会在仓库根目录编译并执行它：
 //
-//	bash scripts/tool.sh store-site [--preview] [--output DIR]
-//	bash scripts/tool.sh testflight-assets <prepare|install|verify|cleanup|field NAME>
-//	bash scripts/tool.sh ios-screenshots
+//	生成商店站点：`bash scripts/tool.sh store-site [--preview] [--output DIR]`
+//	管理 TestFlight 签名材料：`bash scripts/tool.sh testflight-assets <prepare|install|verify|cleanup|field NAME>`
+//	采集 iOS 截图：`bash scripts/tool.sh ios-screenshots`
 package main
 
 import (

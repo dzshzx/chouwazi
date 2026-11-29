@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Check the compiled APK, not just the source manifest: application ID, minimum Android
-# version, and that the only permissions are vibration plus AndroidX's signature-level
-# internal receiver permission.
-# Usage: bash scripts/check-apk.sh <aapt> <apk>
+# 检查编译产物 APK（而不只查源码清单）：核对应用 ID、最低 Android 版本，
+# 并确认权限仅包含震动以及 AndroidX 的 signature 级内部广播权限。
+# 用法：bash scripts/check-apk.sh <aapt> <apk>
 set -euo pipefail
 aapt=$1
 apk=$2
@@ -19,7 +18,7 @@ permissions=$(grep -oE "uses-permission(-sdk-[0-9]+)?: name='[^']+'" <<<"$badgin
 unexpected=$(grep -vxF -e android.permission.VIBRATE -e "$internal" <<<"$permissions" || true)
 [[ -z "$unexpected" ]] || fail "Unexpected permissions: $(tr '\n' ' ' <<<"$unexpected")"
 if grep -qxF "$internal" <<<"$permissions"; then
-  # A top-level <permission> element runs until the next element at the same depth.
+  # 顶层 <permission> 元素持续到下一个同深度元素为止。
   "$aapt" dump xmltree "$apk" AndroidManifest.xml | awk -v want="$internal" '
     function close_block() { if (in_permission && name == want && level == "2") ok = 1 }
     /^    E:/ { close_block(); in_permission = 0 }

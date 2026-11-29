@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Only run on a trusted main checkout in the protected testflight environment.
-# Usage: bash scripts/testflight.sh sign    # sign, verify and validate the IPA with Apple
-#        bash scripts/testflight.sh upload  # upload the validated IPA
-# release.yml pushes the release tag between the two phases. `sign` takes the version and
-# build number from RELEASE_VERSION and RELEASE_BUILD. Neither phase removes the signing
-# state: release.yml's last step runs testflight-cleanup.sh whether the job passed or failed.
+# 仅在受保护的 testflight 环境中基于受信任的 main 分支工作目录运行。
+# 用法：bash scripts/testflight.sh sign    # 签名、校验并向 Apple 验证 IPA
+#        bash scripts/testflight.sh upload  # 上传已验证的 IPA
+# release.yml 会在两个阶段之间推送发布标签。`sign` 从 RELEASE_VERSION 和 RELEASE_BUILD
+# 读取版本号与构建号。两个阶段均不清除签名状态：无论任务成功还是失败，release.yml 的最后一步
+# 都会运行 testflight-cleanup.sh。
 set +x
 set -euo pipefail
 umask 077
@@ -16,12 +16,12 @@ fi
 
 state_dir="${RUNNER_TEMP}/chouwazi-testflight-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 export TESTFLIGHT_STATE_DIR="$state_dir"
-# testflight-cleanup.sh reuses this binary, so cleanup does not depend on building again.
+# testflight-cleanup.sh 会复用该二进制文件，从而清理阶段不依赖重新编译。
 export CHOUWAZI_TOOL="$RUNNER_TEMP/chouwazi-tool"
 assets() { bash scripts/tool.sh testflight-assets "$@"; }
 
-# altool resolves AuthKey_<key ID>.p8 from API_PRIVATE_KEYS_DIR. Neither the key nor
-# the raw delivery logs are printed or published as an Actions artifact.
+# altool 从 API_PRIVATE_KEYS_DIR 解析 AuthKey_<key ID>.p8。API 密钥与原始上传日志
+# 均不输出，也不作为 Actions 产物上传。
 altool() {
   local api_key_id api_issuer_id
   api_key_id="$(assets field api_key_id)"
@@ -73,8 +73,8 @@ if openssl pkcs12 -in "$state_dir/distribution.p12" \
 else
   echo 'OpenSSL PKCS#12 validation failed.' >&2
 fi
-# The protected state directory is removed by testflight-cleanup.sh. Never print raw import
-# errors: they may contain signing metadata or paths to private material.
+# 受保护的状态目录由 testflight-cleanup.sh 删除。切勿直接输出原始导入报错，
+# 其中可能包含签名元数据或私有材料的路径。
 if security import "$state_dir/distribution.p12" -k "$keychain_path" -P "$IOS_DISTRIBUTION_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security >/dev/null 2>"$state_dir/import.log"; then
   :
 else
@@ -95,8 +95,8 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$keychain_pa
 unset keychain_password IOS_DISTRIBUTION_P12_PASSWORD IOS_DISTRIBUTION_P12_BASE64 IOS_APP_STORE_PROFILE_BASE64 ASC_API_KEY_P8 ASC_API_KEY_ID ASC_API_ISSUER_ID
 assets install
 
-# xcodebuild command-line signing settings would also reach Pods. Configure only
-# Runner's Release target; testflight-cleanup.sh restores the original project.
+# 通过 xcodebuild 命令行传入签名设置会同时波及 Pods，因此仅修改 Runner 的 Release
+# 目标；testflight-cleanup.sh 会恢复原始工程文件。
 ruby <<'RUBY'
 require 'json'
 require 'xcodeproj'

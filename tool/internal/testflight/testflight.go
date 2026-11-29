@@ -1,4 +1,4 @@
-// Package testflight handles signing assets without printing certificate, profile or key contents.
+// Package testflight 处理签名材料，且不打印证书、描述文件或私钥内容。
 package testflight
 
 import (
@@ -25,7 +25,7 @@ import (
 	"howett.net/plist"
 )
 
-// BundleID is the iOS bundle identifier of the app.
+// BundleID 是应用的 iOS Bundle Identifier。
 const BundleID = "com.alex.chouwazi"
 
 const project = "ios/Runner.xcodeproj/project.pbxproj"
@@ -43,7 +43,7 @@ var (
 	componentName    = regexp.MustCompile(`(?:^|/)(Runner\.app|Flutter\.framework|App\.framework)/?$`)
 )
 
-// ValidationError carries an audited, secret-free public message.
+// ValidationError 携带经审核、不含敏感信息的公开错误消息。
 type ValidationError string
 
 func (e ValidationError) Error() string { return string(e) }
@@ -99,8 +99,7 @@ func codesignReason(stderr string) string {
 	return "unknown"
 }
 
-// CodesignFailure builds the public error for a failed codesign call. stderr is
-// untrusted: only fixed operation, reason and component tokens are public.
+// CodesignFailure 为失败的 codesign 调用构造公开错误；stderr 不可信，仅公开固定的操作名、原因和子组件标识。
 func CodesignFailure(args []string, exitCode int, stderr []byte) error {
 	text := strings.ToValidUTF8(string(stderr), "�")
 	component := "none"
@@ -160,7 +159,7 @@ func lexists(path string) bool {
 	return err == nil
 }
 
-// StateDirectory is the per-run signing state directory under RUNNER_TEMP.
+// StateDirectory 返回本次运行在 RUNNER_TEMP 下的签名状态目录路径。
 func StateDirectory() (string, error) {
 	if err := require(os.Getenv("GITHUB_ACTIONS") == "true", "Requires a GitHub-hosted workflow"); err != nil {
 		return "", err
@@ -188,7 +187,7 @@ func StateDirectory() (string, error) {
 	return state, nil
 }
 
-// Settings is the signing state shared with testflight.sh and its Ruby step.
+// Settings 是与 testflight.sh 及其 Ruby 步骤共享的签名状态。
 type Settings struct {
 	TeamID           string   `json:"team_id"`
 	AppID            string   `json:"app_id"`
@@ -252,7 +251,7 @@ func truthy(value any) bool {
 	return true
 }
 
-// Profile is a decoded and validated App Store provisioning profile.
+// Profile 表示已解码并通过校验的 App Store 描述文件。
 type Profile struct {
 	TeamID       string
 	AppID        string
@@ -277,7 +276,7 @@ func dict(value any) map[string]any {
 	return object
 }
 
-// ValidateProfile checks a decoded provisioning profile against the App Store distribution rules.
+// ValidateProfile 按 App Store 分发规则校验解码后的描述文件。
 func ValidateProfile(profile map[string]any, now time.Time) (Profile, error) {
 	teams, prefixes := stringList(profile["TeamIdentifier"]), stringList(profile["ApplicationIdentifierPrefix"])
 	checks := []struct {
@@ -406,7 +405,7 @@ func prepare(state string) error {
 	if err := writePrivateKey(state, keyID); err != nil {
 		return err
 	}
-	// release.yml computes these from the release tags; see scripts/release-version.sh.
+	// release.yml 根据发布标签计算这些变量；参见 scripts/release-version.sh。
 	version, build := os.Getenv("RELEASE_VERSION"), os.Getenv("RELEASE_BUILD")
 	if err := require(versionPattern.MatchString(version) && buildPattern.MatchString(build),
 		"Expected RELEASE_VERSION x.y.z and a positive RELEASE_BUILD"); err != nil {
@@ -453,7 +452,7 @@ func saveRestorePoints(state string) error {
 	return os.WriteFile(filepath.Join(state, "project.pbxproj"), original, 0o600)
 }
 
-// ShellSplit splits text into words with POSIX shell quoting rules.
+// ShellSplit 按 POSIX shell 引号规则将文本拆分为词列表。
 func ShellSplit(text string) ([]string, error) {
 	words := []string{}
 	var word strings.Builder
@@ -504,7 +503,7 @@ func ShellSplit(text string) ([]string, error) {
 	return words, nil
 }
 
-// MatchIdentities returns the distribution identities whose SHA-1 the profile allows.
+// MatchIdentities 返回 SHA-1 在描述文件允许列表中的分发签名身份。
 func MatchIdentities(identities string, allowed []string) []string {
 	var matches []string
 	for _, match := range identityPattern.FindAllStringSubmatch(identities, -1) {
@@ -565,7 +564,7 @@ func installProfile(state string, data Settings) error {
 	if err := require(!exists(installed), "Runner already has a profile with this UUID"); err != nil {
 		return err
 	}
-	// Record ownership before writing, so cleanup also works after interruption.
+	// 在写入前先记录归属路径，以便过程被中断后仍能正确清理。
 	if err := os.WriteFile(filepath.Join(state, "installed-profile"), []byte(installed), 0o600); err != nil {
 		return err
 	}
@@ -636,7 +635,7 @@ func readPlistFile(path string) (map[string]any, error) {
 	return decodePlist(raw)
 }
 
-// CheckExportedInfo checks the Info.plist of the exported device app.
+// CheckExportedInfo 校验导出真机应用包中的 Info.plist。
 func CheckExportedInfo(info map[string]any, data Settings) error {
 	var xcode int64
 	switch value := info["DTXcode"].(type) {
@@ -677,7 +676,7 @@ func CheckExportedInfo(info map[string]any, data Settings) error {
 var allowedEntitlements = []string{"application-identifier", "com.apple.developer.team-identifier", "get-task-allow",
 	"beta-reports-active", "keychain-access-groups"}
 
-// CheckEntitlements checks the entitlements the exported app was signed with.
+// CheckEntitlements 校验导出应用签名所附带的权限配置。
 func CheckEntitlements(entitlements map[string]any, data Settings) error {
 	onlyAllowed := true
 	for key := range entitlements {
@@ -754,7 +753,7 @@ func verify(state string, stdout io.Writer) error {
 
 func unpackApp(state, ipa string) (string, error) {
 	unpacked := filepath.Join(state, "verified-ipa")
-	// Apple's extractor preserves framework symlinks and executable modes.
+	// 使用 Apple 的解压工具以保留框架符号链接与可执行权限。
 	if _, err := run("ditto", "-x", "-k", ipa, unpacked); err != nil {
 		return "", err
 	}
@@ -791,7 +790,7 @@ func verifySignature(state, app string, data Settings) error {
 		return err
 	}
 	prefix := filepath.Join(state, "signer-")
-	// This optional argument must share an argv item with the option.
+	// 该可选参数必须与选项写在同一命令行参数中。
 	if _, err := run("codesign", "-d", "--extract-certificates="+prefix, app); err != nil {
 		return err
 	}
@@ -833,7 +832,7 @@ func cleanup(state string) error {
 	if err := removeInstalledProfile(state, &failures); err != nil {
 		return err
 	}
-	// Keep restoration metadata if security cleanup failed, but remove key files.
+	// 若安全清理失败则保留用于恢复的元数据，但删除密钥与证书文件。
 	for _, name := range []string{"distribution.p12", "app.mobileprovision", "keychain-password"} {
 		if err := os.Remove(filepath.Join(state, name)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
@@ -906,8 +905,8 @@ func operate(args []string, stdout io.Writer) error {
 	return errors.New("unknown operation")
 }
 
-// Main runs one signing-asset operation. ValidationError messages contain only
-// fixed text and tokens; other errors can carry key material and are never printed.
+// Main 执行单项签名材料操作。ValidationError 仅包含固定文本与标识；
+// 其他错误可能携带密钥内容，绝不直接打印。
 func Main(args []string, stdout, stderr io.Writer) int {
 	err := operate(args, stdout)
 	if err == nil {

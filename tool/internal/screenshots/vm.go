@@ -51,10 +51,10 @@ func vmErrorCode(code int64) bool {
 	return slices.Contains([]int64{-32700, -32600, -32601, -32602, -32603, -32010, 130, 131}, code)
 }
 
-// vmTimeout bounds every send and receive on the VM service connection.
+// vmTimeout 限制 VM 服务连接上每次发送与接收的超时时间。
 const vmTimeout = 60 * time.Second
 
-// vm is a JSON-RPC client for the loopback Dart VM service of the real app.
+// vm 是连接真实应用回环 Dart VM 服务的 JSON-RPC 客户端。
 type vm struct {
 	connection *websocket.Conn
 	sequence   int
@@ -90,7 +90,7 @@ func connect(uri string) (*vm, error) {
 	if err != nil {
 		return nil, errors.New("VM service connection failed")
 	}
-	// VM service responses (isolate libraries, class lists) exceed the default 32 KiB limit.
+	// VM 服务响应（如 isolate 库列表、类列表）会超过默认的 32 KiB 限制。
 	connection.SetReadLimit(256 << 20)
 	machine := &vm{connection: connection}
 	if err := machine.locateState(); err != nil {
@@ -143,7 +143,7 @@ func (m *vm) locateMounted(class any) error {
 	if err != nil {
 		return err
 	}
-	// Dart 3.6 uses 'samples'; newer protocol implementations use 'instances'.
+	// Dart 3.6 使用 'samples' 字段，较新的协议实现使用 'instances' 字段。
 	instances, ok := set["instances"]
 	if !ok {
 		instances = set["samples"]
@@ -246,7 +246,7 @@ func (m *vm) receive() (rpcResponse, error) {
 }
 
 func (m *vm) evaluate(expression, target, operation string) (object, error) {
-	// Flutter's compile-expression stdin protocol accepts one line.
+	// Flutter 的表达式编译标准输入协议仅接受单行输入。
 	expression = strings.TrimSpace(strings.Join(splitLines(expression), " "))
 	if target == "" {
 		target = m.state
@@ -274,7 +274,7 @@ func (m *vm) evaluate(expression, target, operation string) (object, error) {
 	return result, nil
 }
 
-// splitLines splits like str.splitlines for the line breaks that occur in expressions.
+// splitLines 按表达式中可能出现的换行符拆分行，行为类似 Python 的 str.splitlines。
 func splitLines(text string) []string {
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
@@ -296,7 +296,7 @@ func (m *vm) string(expression, operation string) (string, error) {
 	return value, nil
 }
 
-// State is the game state read through the debug VM around each screenshot.
+// State 表示每次截图前后通过调试 VM 读取的游戏状态。
 type State struct {
 	Privacy     any `json:"privacy"`
 	Players     any `json:"players"`
@@ -305,7 +305,7 @@ type State struct {
 	RemainingMS any `json:"remaining_ms"`
 }
 
-// ParseState decodes the Dart list printed by the snapshot expression.
+// ParseState 解析快照表达式输出的 Dart 列表。
 func ParseState(printed string) (State, error) {
 	decoder := json.NewDecoder(strings.NewReader(printed))
 	decoder.UseNumber()
@@ -329,7 +329,7 @@ type touch struct {
 	x, y    float64
 }
 
-// floatLiteral writes the shortest round-trip decimal, always with a decimal point, as a Dart double literal.
+// floatLiteral 输出最短可逆十进制表示且始终带小数点，用作 Dart double 字面量。
 func floatLiteral(value float64) string {
 	formatted := strconv.FormatFloat(value, 'f', -1, 64)
 	if !strings.ContainsAny(formatted, ".eEn") {
@@ -338,7 +338,7 @@ func floatLiteral(value float64) string {
 	return formatted
 }
 
-// TouchExpression builds the Dart expression that dispatches pointer events on the next event-loop turn.
+// TouchExpression 构造在下一轮事件循环中派发触控事件的 Dart 表达式。
 func TouchExpression(action string, positions []touch) string {
 	var events []string
 	for _, position := range positions {
@@ -353,8 +353,8 @@ func (m *vm) touches(action string, positions []touch, operation string) error {
 	if err := require(action == "Down" || action == "Up", "Unsupported pointer event"); err != nil {
 		return err
 	}
-	// VM evaluation can interrupt build/layout/paint; dispatch on the next
-	// ordinary event-loop turn so pointer handlers can safely schedule frames.
+	// VM 求值可能打断 build/layout/paint 流程；推迟到下一轮常规事件循环派发，
+	// 以便触控处理安全调度帧刷新。
 	_, err := m.evaluate(TouchExpression(action, positions), "", operation)
 	return err
 }

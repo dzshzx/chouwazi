@@ -94,7 +94,7 @@ func TestTemplateSubstitution(t *testing.T) {
 	substitute("$missing", map[string]string{})
 }
 
-// site copies the real store/site sources into a temporary root with the given configuration.
+// site 使用给定配置将真实的 store/site 源文件复制到临时根目录中。
 func site(t *testing.T, config Config) string {
 	t.Helper()
 	root := t.TempDir()

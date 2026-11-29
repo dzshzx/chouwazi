@@ -295,7 +295,7 @@ class _GameScreenState extends State<GameScreen>
   }
 }
 
-/// Drawing and hit testing share these bounds, including on small screens.
+/// 绘制与命中检测共用这些区域边界（包括小屏设备）。
 class GameLayout {
   GameLayout(this.size)
     : scale = math.min(1.0, math.min(size.width / 360, size.height / 600));

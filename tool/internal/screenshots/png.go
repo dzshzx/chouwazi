@@ -17,8 +17,8 @@ import (
 
 var pngSignature = []byte("\x89PNG\r\n\x1a\n")
 
-// colorChunks are the ancillary chunks that define how the pixels look; they are
-// carried over unchanged. Other ancillary chunks (text, resolution) are dropped.
+// colorChunks 是决定像素显示效果的辅助数据块，会原样保留；
+// 其余辅助数据块（如文本、分辨率）将被丢弃。
 var colorChunks = map[string]bool{"iCCP": true, "sRGB": true, "gAMA": true, "cHRM": true}
 
 type chunk struct {
@@ -58,7 +58,7 @@ func readHeader(chunks []chunk) header {
 	return header{int(binary.BigEndian.Uint32(data)), int(binary.BigEndian.Uint32(data[4:])), data[8], data[9]}
 }
 
-// iccProfile returns the decompressed embedded color profile, or nil when there is none.
+// iccProfile 返回解压后的内嵌色彩配置文件；若不存在则返回 nil。
 func iccProfile(chunks []chunk) ([]byte, error) {
 	for _, item := range chunks {
 		if item.kind != "iCCP" {
@@ -91,7 +91,7 @@ func writeChunk(out *bytes.Buffer, item chunk) {
 	out.Write(crc[:])
 }
 
-// fullyOpaque reports whether every pixel's 8-bit alpha is 255.
+// fullyOpaque 检查是否所有像素的 8 位透明度均为 255。
 func fullyOpaque(source image.Image) bool {
 	bounds := source.Bounds()
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
@@ -129,9 +129,8 @@ func checkSource(raw []byte, width, height int) ([]chunk, image.Image, error) {
 	return chunks, source, nil
 }
 
-// OpaquePNG removes only a redundant, fully opaque alpha channel, without compositing.
-// PNG encoding is lossless: 8-bit RGB values, the entire screen and the color
-// chunks (iCCP, sRGB, gAMA, cHRM) stay intact. It returns the SHA-256 of the new file.
+// OpaquePNG 仅移除冗余的全不透明 Alpha 通道，不进行像素合成。
+// PNG 编码保持无损：8 位 RGB 像素值、完整画面与色彩数据块（iCCP、sRGB、gAMA、cHRM）均保持原样，并返回新文件的 SHA-256。
 func OpaquePNG(path string, width, height int) (string, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -148,7 +147,7 @@ func OpaquePNG(path string, width, height int) (string, error) {
 	rgb := image.NewRGBA(source.Bounds())
 	draw.Draw(rgb, rgb.Bounds(), source, source.Bounds().Min, draw.Src)
 	var encoded bytes.Buffer
-	// An opaque RGBA image is written as 8-bit truecolor without alpha.
+	// 全不透明的 RGBA 图像会被写出为不含 Alpha 通道的 8 位真彩色 PNG。
 	if err := png.Encode(&encoded, rgb); err != nil {
 		return "", err
 	}

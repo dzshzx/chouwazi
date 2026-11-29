@@ -2,8 +2,8 @@ import 'draw_round.dart';
 
 enum Control { vibration, retry, privacy }
 
-/// Owns physical contacts, including overflow fingers and touches after a result.
-/// A control gesture excludes gameplay until every contact is released.
+/// 管理物理触点，包括超出上限的手指以及结果产生后的触摸。
+/// 控件手势期间暂停抽选交互，直到所有触点都抬起为止。
 class GameSession {
   GameSession({DrawRound? round}) : round = round ?? DrawRound();
   final DrawRound round;
@@ -20,8 +20,8 @@ class GameSession {
   bool canActivate(Control control) =>
       allReleased && (control != Control.retry || round.isFinished);
 
-  /// Overlay contacts cannot join or activate a game control, even if the
-  /// overlay closes while they are held. Gameplay resumes after every release.
+  /// 浮层上的触点无法加入抽选或激活界面控件，即使在按住期间浮层关闭也不行，
+  /// 须等全部触点抬起后才恢复游戏交互。
   void overlayDown(int id) {
     if (!_contacts.add(id)) return;
     _armedControl = null;
@@ -63,8 +63,7 @@ class GameSession {
     return activated;
   }
 
-  // Platform cancellations invalidate the unfinished round as a whole. The
-  // result remains frozen, and any still-held contacts must lift before retry.
+  // 平台取消事件会使未完成的当前轮整体失效；已出结果保持不变，仍按住的触点须全部抬起后才可重试。
   void cancel(int id) {
     if (!_contacts.remove(id)) return;
     if (!round.isFinished) round.reset();
@@ -87,8 +86,8 @@ class GameSession {
     activateControl(Control.vibration);
   }
 
-  /// Semantics and completed physical taps use the same availability rule.
-  /// Navigation stays with the UI; privacy activation leaves the round intact.
+  /// 无障碍语义操作与完整物理点击共用相同的可用条件。
+  /// 页面跳转由 UI 处理；打开隐私说明不会重置当前轮状态。
   Control? activateControl(Control control) {
     if (!canActivate(control)) return null;
     if (control == Control.retry) round.reset();

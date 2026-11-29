@@ -1,7 +1,7 @@
 import 'dart:collection';
 import 'dart:math';
 
-/// A round uses pointer identities and one monotonic deadline on every platform.
+/// 单轮抽选在所有平台上均使用触点标识与单一单调截止时间。
 class DrawRound {
   DrawRound({int Function(int)? choose})
     : _choose = choose ?? Random.secure().nextInt;

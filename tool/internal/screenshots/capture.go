@@ -1,9 +1,8 @@
-// Package screenshots captures the unmodified production UI from a debug iOS simulator build.
+// Package screenshots 从调试版 iOS 模拟器构建中截取未修改的生产界面。
 //
-// Only the debug VM service receives synthetic touch events. The ordinary game
-// clock, random draw, localization and privacy navigation produce every screen.
-// No service URL, auth token or raw launch/attach log is written or uploaded.
-// Flutter is the `flutter` on PATH: run the command under `fvm exec` so that is the .fvmrc SDK.
+// 仅向调试 VM 服务发送模拟触控事件；所有界面均由正常的计时器、随机抽选、本地化与隐私页跳转逻辑生成。
+// 不会写入或上传任何服务 URL、认证令牌或原始启动/附加日志。
+// 使用的 Flutter 为 PATH 中的 `flutter`：请在 `fvm exec` 下运行，以对应 .fvmrc 指定的 SDK。
 package screenshots
 
 import (
@@ -55,7 +54,7 @@ var (
 	udidPattern  = regexp.MustCompile(`^[A-Fa-f0-9-]{36}$`)
 )
 
-// Screenshot is one captured screen in the public manifest.
+// Screenshot 表示公开清单中记录的一张已截取界面。
 type Screenshot struct {
 	File        string `json:"file"`
 	Width       int    `json:"width"`
@@ -66,14 +65,14 @@ type Screenshot struct {
 	StateAfter  State  `json:"state_after"`
 }
 
-// Locale is the capture of all screens in one language.
+// Locale 表示某种语言下全部界面的截图集合。
 type Locale struct {
 	Language     string       `json:"language"`
 	ActualLocale string       `json:"actual_locale"`
 	Screenshots  []Screenshot `json:"screenshots"`
 }
 
-// Device is the capture on one simulator model.
+// Device 表示某个模拟器机型上的截图集合。
 type Device struct {
 	Name           string   `json:"name"`
 	DeviceType     string   `json:"device_type"`
@@ -83,7 +82,7 @@ type Device struct {
 	Locales        []Locale `json:"locales"`
 }
 
-// Manifest is the public description of the screenshot set.
+// Manifest 为截图集的公开描述清单。
 type Manifest struct {
 	SourceSHA   string          `json:"source_sha"`
 	Version     any             `json:"version"`
@@ -98,7 +97,7 @@ type Manifest struct {
 	Devices     []Device        `json:"devices"`
 }
 
-// VMURL extracts the loopback VM service URL from a unified log line.
+// VMURL 从统一日志行中提取回环地址的 VM 服务 URL。
 func VMURL(line string) (string, bool) {
 	match := vmURLPattern.FindStringSubmatch(line)
 	if match == nil {
@@ -107,7 +106,7 @@ func VMURL(line string) (string, bool) {
 	return match[1], true
 }
 
-// machineMessages returns the JSON message list on one `flutter --machine` output line.
+// machineMessages 返回单行 `flutter --machine` 输出中的 JSON 消息列表。
 func machineMessages(line string) ([]any, bool) {
 	var messages any
 	if err := json.Unmarshal([]byte(line), &messages); err != nil {
@@ -117,8 +116,7 @@ func machineMessages(line string) ([]any, bool) {
 	return list, ok
 }
 
-// AttachReadyParser parses `flutter attach --machine` output until the app
-// started and its debug URI is known.
+// AttachReadyParser 解析 `flutter attach --machine` 的输出，直到应用已启动且获取到调试 URI。
 func AttachReadyParser() func(string) (string, bool) {
 	uri, started := "", false
 	return func(line string) (string, bool) {
@@ -196,7 +194,7 @@ func (s *session) capture(name string, expected func(State) bool) error {
 	return nil
 }
 
-// Expected game states for each stable screen.
+// 各稳定界面的预期游戏状态。
 func homeState(state State) bool { return !truthy(state.Privacy) && intEquals(state.Players, 0) }
 
 func resultState(state State) bool {
@@ -209,7 +207,7 @@ func resultState(state State) bool {
 
 func privacyState(state State) bool { return truthy(state.Privacy) && truthy(state.AllReleased) }
 
-// geometry returns the logical width, height and top and bottom padding of the view.
+// geometry 返回视图的逻辑宽度、高度以及顶部和底部内边距。
 func (s *session) geometry() ([4]float64, error) {
 	var values [4]float64
 	printed, err := s.vm.string(geometryExpression, "geometry")
@@ -238,7 +236,7 @@ func (s *session) playRound() error {
 	if err := s.vm.touches("Down", positions, "players-down"); err != nil {
 		return err
 	}
-	// Wait for the ordinary 3.8-second round and its random draw to finish.
+	// 等待正常的 3.8 秒一轮计时及随机抽选结束。
 	if err := pollUntil(func() (bool, error) {
 		state, err := s.vm.snapshot("winner-poll")
 		return state.WinnerSlot != nil, err
@@ -261,7 +259,7 @@ func (s *session) playRound() error {
 }
 
 func (s *session) openPrivacy(top float64) error {
-	// Complete an ordinary touch on the existing privacy button, including its release.
+	// 对现有隐私按钮完成一次常规触摸点击（包括抬起）。
 	privacy := []touch{{20, 30, top + 22}}
 	if err := s.vm.touches("Down", privacy, "privacy-down"); err != nil {
 		return err
@@ -336,7 +334,7 @@ func (r *resources) steps(udid string) []cleanupStep {
 	if r.logs != nil {
 		steps = append(steps, cleanupStep{"Simulator unified log", r.logs.close})
 	}
-	// Flutter may already have terminated the app.
+	// Flutter 可能已经终止了该应用。
 	return append(steps, cleanupStep{"Simulator app termination", func() error {
 		_, err := run(30*time.Second, "xcrun", "simctl", "terminate", udid, bundleID)
 		var public Error
@@ -349,14 +347,12 @@ func (r *resources) steps(udid string) []cleanupStep {
 
 func (r *resources) connect(udid string, language language, stdout io.Writer) error {
 	var err error
-	// Flutter discovers iOS VM announcements through unified logging. Listen
-	// before launching so the startup message is not missed.
+	// Flutter 通过系统统一日志发现 iOS VM 服务广播；需先开始监听再启动应用，以免漏掉启动消息。
 	if r.logs, err = startPrivate("xcrun", "simctl", "spawn", udid, "log", "stream", "--style", "compact",
 		"--predicate", `eventType = logEvent AND processImagePath ENDSWITH "/Runner"`); err != nil {
 		return err
 	}
-	// On a slow hosted macOS runner the stream can take minutes to print its
-	// banner after boot; the wait ends as soon as it appears.
+	// 在较慢的托管 macOS 运行器上，启动后日志流可能需要数分钟才会输出首行提示；一旦出现即结束等待。
 	if _, err := r.logs.waitFor(func(line string) (string, bool) {
 		return "", strings.HasPrefix(line, "Filtering the log data using ")
 	}, "Simulator unified log startup", 180*time.Second); err != nil {
@@ -442,8 +438,7 @@ func newerVersion(a, b []int) bool {
 	return len(a) > len(b)
 }
 
-// SelectSimulators picks the required device types and the newest available iOS
-// runtime that supports all of them. A missing model is a failure, never a fallback.
+// SelectSimulators 选出所需设备类型以及支持所有这些设备类型的最新可用 iOS 运行时。若缺少任一机型则直接报错，不降级替代。
 func SelectSimulators(listed inventory) ([]simDevice, simRuntime, error) {
 	var selected []simDevice
 	for _, model := range devices {
@@ -544,7 +539,7 @@ func captureDevice(model device, kind simDevice, chosen simRuntime, stdout, stde
 	}
 	fmt.Fprintf(stdout, "Starting %s for %d × %d screenshots\n", kind.Name, model.width, model.height)
 	defer func() {
-		// A failed boot can leave an already-shutdown device to remove.
+		// 启动失败时设备可能已处于关机状态，仍需将其删除。
 		err = cleanup([]cleanupStep{
 			{"Simulator shutdown", func() error {
 				_, err := run(60*time.Second, "xcrun", "simctl", "shutdown", udid)
@@ -650,7 +645,7 @@ func capture(stdout, stderr io.Writer) error {
 	return nil
 }
 
-// Main captures the App Store screenshots from the repository root.
+// Main 在仓库根目录执行 App Store 截图采集。
 func Main(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 0 {
 		fmt.Fprintln(stderr, "ios-screenshots takes no arguments")
@@ -664,7 +659,7 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	if errors.As(err, &public) {
 		fmt.Fprintf(stderr, "Screenshot capture failed: %s\n", public)
 	} else {
-		// External errors may embed an authenticated URL. Keep those messages private.
+		// 外部报错中可能包含带认证信息的 URL，因此不公开打印原始信息。
 		fmt.Fprintln(stderr, "Screenshot capture failed; check simulator, Flutter attach and screenshot prerequisites. Debug output was kept private.")
 	}
 	return 1

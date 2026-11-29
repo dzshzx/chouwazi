@@ -1,7 +1,7 @@
-// Package storesite renders the fixed store/site sources; it never deploys or fetches remote resources.
+// Package storesite 渲染 store/site 下的静态页面源文件；不执行部署，也不请求远程资源。
 //
-// Default mode requires confirmed public details in store/site-config.json.
-// Preview mode generates an explicitly marked, non-indexable local draft.
+// 默认模式要求 store/site-config.json 中已确认所有公开信息；
+// 预览模式则会生成带明确标记且禁止搜索引擎收录的本地草稿。
 package storesite
 
 import (
@@ -36,7 +36,7 @@ var (
 	templatePattern = regexp.MustCompile(`(?i)\$(?:(\$)|([_a-z][_a-z0-9]*)|\{([_a-z][_a-z0-9]*)\}|())`)
 )
 
-// PublicSecurityIcon is the asset copied when a public security registration is shown.
+// PublicSecurityIcon 是展示公安备案号时一并复制的图标资源路径。
 const PublicSecurityIcon = "assets/public-security-beian.png"
 
 type validationError string
@@ -50,16 +50,16 @@ func require(condition bool, message string) error {
 	return validationError(message)
 }
 
-// Config is the decoded store/site-config.json object.
+// Config 表示解码后的 store/site-config.json 配置对象。
 type Config map[string]any
 
-// str returns the string value of a field, or "" when it is absent, null or not a string.
+// str 返回字段的字符串值；当字段缺失、为 null 或非字符串时返回 ""。
 func (c Config) str(field string) string {
 	value, _ := c[field].(string)
 	return value
 }
 
-// truthy follows the source semantics of a JSON value used as a condition.
+// truthy 按条件判断语义评估 JSON 字段值是否成立。
 func (c Config) truthy(field string) bool {
 	switch value := c[field].(type) {
 	case nil:
@@ -168,7 +168,7 @@ func validateBaseURL(raw string) error {
 	return nil
 }
 
-// ValidateConfig checks the site configuration and returns the missing public details.
+// ValidateConfig 校验站点配置，并返回尚未填写的公开信息字段列表。
 func ValidateConfig(config Config, preview bool) ([]string, error) {
 	if err := require(config["schema_version"] == float64(1), "Unsupported site configuration schema_version"); err != nil {
 		return nil, err
@@ -204,12 +204,12 @@ func ValidateConfig(config Config, preview bool) ([]string, error) {
 	return missing, nil
 }
 
-// escape matches HTML escaping with quotes: &, <, >, " and '.
+// escaper 对 HTML 特殊字符及引号（&、<、>、"、'）进行转义。
 var escaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&#x27;")
 
 func escape(text string) string { return escaper.Replace(text) }
 
-// quoteEmail percent-encodes everything except letters, digits and _.-~@+.
+// quoteEmail 对除字母、数字和 _.-~@+ 以外的字符进行百分号编码。
 func quoteEmail(text string) string {
 	var out strings.Builder
 	for _, b := range []byte(text) {
@@ -234,7 +234,7 @@ func paragraph(text, class string) string {
 	return "<p" + attribute + ">" + escape(text) + "</p>"
 }
 
-// object is a decoded JSON object from content.json.
+// object 表示从 content.json 解码得到的 JSON 对象。
 type object map[string]any
 
 func (o object) text(key string) string {
@@ -421,7 +421,7 @@ func draftNotice(translation object, missing []string, preview bool) string {
 	return `<aside class="draft-notice">` + paragraph(notice, "") + "</aside>"
 }
 
-// substitute fills $name and ${name} placeholders; $$ is a literal dollar sign.
+// substitute 替换模板中的 $name 与 ${name} 占位符；$$ 表示字面量美元符号。
 func substitute(template string, values map[string]string) string {
 	return templatePattern.ReplaceAllStringFunc(template, func(match string) string {
 		groups := templatePattern.FindStringSubmatch(match)
@@ -511,7 +511,7 @@ type manifest struct {
 	Pages                pageIndex `json:"pages"`
 }
 
-// resolve makes a path absolute and resolves symlinks in its longest existing prefix.
+// resolve 将路径转为绝对路径，并解析其最长已存在前缀中的符号链接。
 func resolve(path string) (string, error) {
 	path, err := filepath.Abs(path)
 	if err != nil {
@@ -542,13 +542,13 @@ func readJSON(path string, target any) error {
 	return json.Unmarshal(data, target)
 }
 
-// Result describes what Render wrote.
+// Result 描述 Render 写入的输出结果。
 type Result struct {
 	Output  string
 	Preview bool
 }
 
-// Render validates the configuration and content, then writes the site into output.
+// Render 校验配置与页面内容，并将生成的站点写入 output 目录。
 func Render(root, output string, preview bool) (result Result, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
@@ -581,8 +581,7 @@ func Render(root, output string, preview bool) (result Result, err error) {
 			pages[language+"/"+kind+".html"] = r.page(language, kind)
 		}
 	}
-	// Render and validate before creating any output, so missing details never
-	// leave behind something that could be mistaken for a publishable build.
+	// 先完成全部校验与渲染再写入文件，避免信息缺失时留下易被误认为可发布产物的残留文件。
 	writes, err := siteFiles(source, config, missing, preview, pages)
 	if err != nil {
 		return result, err
@@ -602,8 +601,7 @@ func loadConfig(root string) (Config, error) {
 	return decoded, require(ok, "Site configuration must be a JSON object")
 }
 
-// checkOutput resolves the source and output directories and refuses an output
-// that would overwrite the project root or the store/site sources.
+// checkOutput 解析源目录与输出目录，拒绝会覆盖项目根目录或 store/site 源文件的输出路径。
 func checkOutput(root, output string) (string, string, error) {
 	source, err := resolve(filepath.Join(root, "store", "site"))
 	if err != nil {
@@ -638,7 +636,7 @@ func loadContent(source string, config Config, missing []string, preview bool) (
 	return renderer{template: string(template), translations: translations, config: config, missing: missing, preview: preview}, nil
 }
 
-// siteFiles returns every output file by its path relative to the output directory.
+// siteFiles 返回按输出目录相对路径索引的所有待写入文件。
 func siteFiles(source string, config Config, missing []string, preview bool, pages map[string]string) (map[string][]byte, error) {
 	styles, err := os.ReadFile(filepath.Join(source, "styles.css"))
 	if err != nil {
@@ -706,7 +704,7 @@ func sameKeys(translations map[string]object, want []string) bool {
 	return true
 }
 
-// Main runs the store-site command from the repository root.
+// Main 在仓库根目录执行 store-site 子命令。
 func Main(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("store-site", flag.ContinueOnError)
 	flags.SetOutput(stderr)

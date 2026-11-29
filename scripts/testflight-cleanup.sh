@@ -3,9 +3,8 @@ set +x
 set -euo pipefail
 umask 077
 
-# Cleanup must run even if an earlier step failed. Signing state only exists after
-# `testflight.sh sign` built the helper into RUNNER_TEMP, so reuse that binary and
-# build only when it is missing.
+# 即使前面步骤失败也必须执行清理。只有 `testflight.sh sign` 将辅助工具编译到
+# RUNNER_TEMP 后才会生成签名状态目录，因此优先复用已有二进制文件，仅在缺失时重新编译。
 state_dir="${RUNNER_TEMP}/chouwazi-testflight-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 if [[ ! -e "$state_dir" && ! -L "$state_dir" ]]; then
   exit 0

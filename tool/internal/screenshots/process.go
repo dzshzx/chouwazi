@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// Error messages contain only public, locally controlled metadata.
+// Error 消息仅包含可公开的本地受控元数据。
 type Error string
 
 func (e Error) Error() string { return string(e) }
@@ -29,7 +29,7 @@ func require(condition bool, message string) error {
 	return Error(message)
 }
 
-// run executes a command with a deadline and returns its standard output.
+// run 在超时时间限制内执行命令并返回标准输出。
 func run(timeout time.Duration, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
@@ -53,14 +53,13 @@ func run(timeout time.Duration, args ...string) (string, error) {
 
 func run120(args ...string) (string, error) { return run(120*time.Second, args...) }
 
-// cleanupStep is one bounded cleanup action with a fixed public label.
+// cleanupStep 表示带固定公开标签的单个受限清理步骤。
 type cleanupStep struct {
 	label  string
 	action func() error
 }
 
-// cleanup attempts every step and reports only the labels of failed steps. When
-// a primary failure is already being reported, cleanup failures are printed instead.
+// cleanup 会依次尝试所有清理步骤，并仅报告失败步骤的标签；若已有主错误待返回，则将清理失败信息输出到标准错误。
 func cleanup(steps []cleanupStep, primary error, stderr io.Writer) error {
 	var failures []string
 	for _, step := range steps {
@@ -79,7 +78,7 @@ func cleanup(steps []cleanupStep, primary error, stderr io.Writer) error {
 	return Error(message)
 }
 
-// privateProcess consumes potentially authenticated debug output without public logging.
+// privateProcess 读取可能含认证信息的调试进程输出，且不向公开日志打印。
 type privateProcess struct {
 	command *exec.Cmd
 	stdin   io.WriteCloser
@@ -87,8 +86,7 @@ type privateProcess struct {
 	exited  atomic.Bool
 	done    chan struct{}
 	read    chan struct{}
-	// The reader keeps every line in an unbounded queue, so the child never
-	// blocks on a full pipe while nobody is waiting for its output.
+	// 读取协程将每行输出暂存在无界队列中，避免无人等待输出时子进程因管道写满而阻塞。
 	mutex  sync.Mutex
 	queue  []string
 	eof    bool
@@ -109,8 +107,7 @@ func (p *privateProcess) push(line string, eof bool) {
 	}
 }
 
-// next returns the next queued line; ok is false when none is queued, and end
-// is true once the output is closed and fully consumed.
+// next 返回队列中的下一行；队列为空时 ok 为 false，输出关闭且全部消费完后 end 为 true。
 func (p *privateProcess) next() (line string, ok, end bool) {
 	p.mutex.Lock()
 	defer p.mutex.Unlock()
@@ -159,7 +156,7 @@ func startPrivate(args ...string) (*privateProcess, error) {
 	return process, nil
 }
 
-// waitFor reads lines until parse returns a value, the process exits, or the timeout passes.
+// waitFor 持续读取输出行，直到 parse 解析出结果、进程退出或超时。
 func (p *privateProcess) waitFor(parse func(string) (string, bool), description string, timeout time.Duration) (string, error) {
 	deadline := time.Now().Add(timeout)
 	lines := 0
@@ -197,7 +194,7 @@ func (p *privateProcess) waitFor(parse func(string) (string, bool), description 
 	}
 }
 
-// capitalBool keeps the established True/False spelling of the diagnostic flags.
+// capitalBool 保持诊断标志约定的 True/False 首字母大写拼写。
 func capitalBool(value bool) string {
 	if value {
 		return "True"
@@ -223,7 +220,7 @@ func (p *privateProcess) close() error {
 	case <-p.read:
 	case <-time.After(2 * time.Second):
 	}
-	// A grandchild can still hold the pipe open; closing it ends the reader.
+	// 孙进程仍可能持有管道写端，关闭读端以结束读取协程。
 	_ = p.stdout.Close()
 	if err := p.stdin.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
 		return err
