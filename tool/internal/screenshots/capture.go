@@ -352,7 +352,7 @@ func (r *resources) connect(udid string, language language, stdout io.Writer) er
 		"--predicate", `eventType = logEvent AND processImagePath ENDSWITH "/Runner"`); err != nil {
 		return err
 	}
-	// 在较慢的托管 macOS 运行器上，启动后日志流可能需要数分钟才会输出首行提示；一旦出现即结束等待。
+	// 在较慢的托管 macOS runner 上，启动后日志流可能需要数分钟才会输出首行提示；一旦出现即结束等待。
 	if _, err := r.logs.waitFor(func(line string) (string, bool) {
 		return "", strings.HasPrefix(line, "Filtering the log data using ")
 	}, "Simulator unified log startup", 180*time.Second); err != nil {
