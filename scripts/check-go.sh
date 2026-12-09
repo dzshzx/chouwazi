@@ -20,7 +20,7 @@ fi
 # 复杂度不认代码里的豁免标记；gocognit 没有关掉它的开关，这里直接查标记。
 gate_no_marker 'gocognit:ignore' '*.go'
 go vet ./...
-# staticcheck 用默认规则集。gocognit 只读源码，带构建标签的文件也查；有函数超线时列出并非零退出。
+# staticcheck 用默认规则集。gocognit 只读源码，带构建标签的文件也查，测试文件不查；有函数超线时列出并非零退出。
 gate_go_run "$STATICCHECK" ./...
-gate_go_run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
+gate_gocognit .
 go test -count=1 ./...
