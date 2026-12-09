@@ -24,11 +24,35 @@ Android 与 iOS 共用一套 Flutter/Dart 源码的离线随机选择工具。�
 
 ## 构建
 
-工具链、签名与产物说明见 [构建指南](docs/BUILDING.md)；CI 的完整构建与校验步骤见 `.github/workflows/build.yml`；发版、账号与签名见[发版指南](docs/TESTFLIGHT.md)。
+工具链、签名与产物说明见 [构建指南](docs/BUILDING.md)；CI 的完整构建与校验步骤见 `.github/workflows/build.yml`。
+
+- Android / iOS：Flutter 官方工具链。
+- 最低系统：Android 6.0 / API 23，iOS 15。
+- 版本号与构建号在发版时由 tag 算出，`pubspec.yaml` 只放开发占位版本 `0.0.0+1`，本地与试用构建显示的是这个占位版本；见 [发版指南](docs/TESTFLIGHT.md#发版)。
+
+共享源码检查（依赖锁、格式、静态分析、测试，以及脚本与平台壳的检查）的入口是 `bash scripts/check.sh`，也是合入前检查，合入时由机器运行；真实构建两端仍按下列命令或手动工作流。
+
+Android / iOS 在根目录经 fvm 按 `.fvmrc` 固定的 Flutter 运行：
+
+```sh
+fvm flutter pub get --enforce-lockfile
+fvm flutter analyze
+fvm flutter test
+fvm flutter build apk --release
+# 以下 iOS 命令需要 macOS 和 Xcode
+fvm flutter precache --ios
+(cd ios && pod install)
+fvm flutter build ios --simulator --debug --no-codesign
+fvm flutter build ios --release --no-codesign
+```
+
+进入 GitHub Actions → **Build Android and iOS** → Run workflow，一次构建两端。工作流仅手动触发。产物为试用 APK、iOS 模拟器与未签名真机 app，不执行应用商店发布。
+
+发版用 **Release** 手动工作流，从 `main` 算出版本、签名并上传 TestFlight。维护者用私有的 rollout 工具派发本仓 `release.yml`（等价于 `gh workflow run release.yml --ref main -f bump=patch [-f gate=true]`）。账号、签名材料和受保护环境的配置见 [发版指南](docs/TESTFLIGHT.md)。上传之后还须确认 Apple 处理完成并分配测试组。
 
 正式 App Store 的审核状态、三语商店材料、[支持与隐私网站](https://chouwazi.646598.xyz/)及地区要求见 [发布与审核](docs/APP-STORE.md)。
 
-Android Release 构建暂用调试签名供试用，不能保证覆盖原本地签名或其他 CI 运行的安装包。iOS 未签名产物不能直接安装到普通真机，需自己的开发者签名；模拟器要求与真机不同，详见[构建指南](docs/BUILDING.md)。iOS 操作见 [真机试用指南](ios/DEVICE-TESTING.md)。
+Android 包名保持 `com.alex.fingerdraw`，iOS 为 `com.alex.chouwazi`。Android Release 构建暂用调试签名供试用，不能保证覆盖原本地签名或其他 CI 运行的安装包。iOS 未签名产物不能直接安装到普通真机，需自己的开发者签名；模拟器要求与真机不同，详见[构建指南](docs/BUILDING.md)。iOS 操作见 [真机试用指南](ios/DEVICE-TESTING.md)。仓库不保存签名私钥、证书或描述文件。
 
 ## 验证状态
 
@@ -43,7 +67,7 @@ Android Release 构建暂用调试签名供试用，不能保证覆盖原本地�
 
 ## 隐私
 
-完全离线，不收集个人信息、不上传数据、不含广告。Android 使用的系统权限仅震动，iOS 无需用户授权权限。
+完全离线，不收集个人信息、不上传数据、不含广告。Android 使用的系统权限仅震动，iOS 无需用户授权权限。AndroidX 另自动声明应用自身的 signature 级内部广播保护权限，限定同签名调用；它不授予联网或个人数据访问。构建检查同时验证其保护等级。应用使用单调时钟计时，iOS 同时打包应用隐私清单与 Flutter 引擎自身清单。
 
 下载 SDK、构建依赖与开发者签名可能需要联网；已安装应用不需要网络。为保持权限承诺，Android 调试配置也未添加 INTERNET 权限，网络调试服务不作为本项目的默认能力。
 
