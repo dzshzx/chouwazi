@@ -12,7 +12,7 @@ gh workflow run release.yml --ref main -f bump=patch
 ```
 
 - `bump` 取 `patch`（默认）、`minor` 或 `major`。`minor` 用于用户能感知的新能力，`major` 用于破坏性变化（含 0.x→1.0），这两档须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用 `patch`。
-- 默认不跑检查，直接构建、发布：每个提交合入时已过 `wt land` 的检查，手动触发的 `build.yml` 也跑它。要跑时加 `-f gate=true`，检查没过就不发布。
+- 默认不跑检查，直接构建、发布：每个提交合入前已过 `wt check` 的检查，手动触发的 `build.yml` 也跑它。要跑时加 `-f gate=true`，检查没过就不发布。
 - 加 `-f dry_run=true` 是预演，可在任意分支运行：带新版本号构建未签名的 iOS 真机包并核对产物版本，在运行摘要里列出将要发布的版本、源提交和产物 sha256；不进受保护环境、不签名、不打 tag、不上传。
 - 正式发版只能在 `main` 上运行；`main` 的头提交已带纯 `vX.Y.Z` tag 时直接失败，说明这个提交已发过版。
 
