@@ -1,37 +1,18 @@
 # 发版与 TestFlight 上传
 
-发版由 `.github/workflows/release.yml` 从已合入的 `main` 构建、签名并上传 iOS 包到 TestFlight。
-Flutter 版本由 `.fvmrc` 固定（见[构建指南](BUILDING.md#工具链)），Xcode 版本见 `release.yml`。编译、签名、上传与分发的验证状态统一见 [README 验证状态](../README.md#验证状态)。
+编译、签名、上传与分发的验证状态统一见 [README 验证状态](../README.md#验证状态)。
 
 ## 发版
 
-维护者用私有的 rollout 工具派发本仓 `release.yml`，等价于：
-
-```sh
-gh workflow run release.yml --ref main -f bump=patch
-```
+发版命令见仓根 `AGENTS.md`；作业流程、版本号与构建号的算法见 `.github/workflows/release.yml` 与 `scripts/release-version.sh` 的头注释。
 
 - `bump` 取 `patch`（默认）、`minor` 或 `major`。`minor` 用于用户能感知的新能力，`major` 用于破坏性变化（含 0.x→1.0），这两档须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用 `patch`。
-- 默认不跑检查，直接构建、发布：每个提交合入时已过 `wt land` 的检查，手动触发的 `build.yml` 也跑它。要跑时加 `-f gate=true`，检查没过就不发布。
-- 加 `-f dry_run=true` 是预演，可在任意分支运行：带新版本号构建未签名的 iOS 真机包并核对产物版本，在运行摘要里列出将要发布的版本、源提交和产物 sha256；不进受保护环境、不签名、不打 tag、不上传。
-- 正式发版只能在 `main` 上运行；`main` 的头提交已带纯 `vX.Y.Z` tag 时直接失败，说明这个提交已发过版。
 
-### 版本号与构建号
-
-- 版本号：仓里形如 `vX.Y.Z`（纯数字三段，无前后缀）的 tag 中最高的一个，按 `bump` 升一档。
-- 构建号（iOS `CFBundleVersion`）= 主版本 × 1000000 + 次版本 × 1000 + 修订号，次版本与修订号须小于 1000，例如 1.0.5 的构建号是 1000005。构建号随版本单调递增。
-- 两者由 `scripts/release-version.sh` 算出，构建时经 `--build-name`、`--build-number` 传给 Flutter，不提交回仓库。`pubspec.yaml` 的 `version` 是开发占位值 `0.0.0+1`，本地构建与 `build.yml` 试用产物显示的都是这个占位版本。
-
-### 流程与出错处理
-
-共享源码检查 `scripts/check.sh` 与平台无关，在 Linux 的 `gate` 作业里跑，只在 `gate=true` 时跑。预演与正式发版各走一个 macOS 作业，正式发版不另做未签名构建：
-
-- 预演：与 `gate` 并行，算出版本号，带新版本号构建未签名真机包，由 `scripts/check-ios.sh` 核对产物里的版本号与构建号，到此结束。
-- 正式发版：`gate` 通过（或没打开、被跳过）后进入受保护环境 `testflight`，先核对运行在 `main` 上、头提交未发过版，再算版本号，然后带新版本号签名、导出并检查 IPA（含版本号与构建号），经 Apple 校验（`altool --validate-app`）。校验通过后在源提交上推送附注 tag `vX.Y.Z`，再上传 TestFlight；运行摘要写明版本、`source_commit` 与 IPA 的 sha256。签名材料只由最后一步 `scripts/testflight-cleanup.sh` 清理，前面成败都会执行。签名与上传细节见 `scripts/testflight.sh`。
+### 出错处理
 
 推送 tag 之前任何一步失败都不留 tag：修好、合入后用同一 `bump` 重跑即可。
 
-推送 tag 之后上传失败（TestFlight 不发 GitHub Release，没有续跑）：先到 App Store Connect 查看这个构建号是否已收到。已收到就不用重发，等处理完成即可；没收到再决定是否用下一个 patch 重发，这时头提交已带 tag，要先合入新的提交（通常是修复）再用同一条命令发版。已发布的 tag 不移动、不删除、不复用；版本只升不降，出问题向前修。
+推送 tag 之后上传失败（没有续跑）：先到 App Store Connect 查这个构建号是否已收到，收到就等处理完成；没收到再合入新提交、用下一个 patch 重发。已发布的 tag 不移动、不删除、不复用。
 
 ## 账号与签名前提
 
@@ -43,7 +24,7 @@ gh workflow run release.yml --ref main -f bump=patch
 本流程由 Account Holder 在 Apple Developer 和 App Store Connect 网页处理 App ID、分发证书、描述文件、App 记录与测试组，并创建上述 Developer 团队 key。CI 使用现有材料完成签名和上传，不通过该 key 申请证书或描述文件。
 团队 key 的角色权限作用于团队的所有 App，不能仅限定为「抽袜子」；创建团队 key 的账号角色与 key 的 Access 角色不同，见 [Apple API key 说明](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)。
 
-证书和描述文件须属于同一开发者团队。脚本从描述文件读取 Team ID，不把账号标识写死在工程里。
+证书和描述文件须属于同一开发者团队。
 App ID 若已被别的账号占用，先解决所属关系，不通过改变项目包名绕开。
 
 从 Linux 导出供当前 macOS CI 使用的 `.p12` 时，已验证以下封装参数可被钥匙串导入。`SIGNING_DIR` 应指向权限为 0700 的受保护目录，密码通过环境变量安全注入；证书、私钥和输出文件不放进仓库。
