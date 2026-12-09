@@ -96,12 +96,12 @@ func TestCodesignFailureKeepsOnlyFixedTokens(t *testing.T) {
 }
 
 func TestShellSplit(t *testing.T) {
-	got, err := ShellSplit(`    "/Users/r/Library/Keychains/login.keychain-db"
-    "/Users/r/My Keys.keychain-db" plain 'single quoted' esc\ aped "a\"b\c"`)
+	got, err := ShellSplit(`    "/Volumes/r/Library/Keychains/login.keychain-db"
+    "/Volumes/r/My Keys.keychain-db" plain 'single quoted' esc\ aped "a\"b\c"`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"/Users/r/Library/Keychains/login.keychain-db", "/Users/r/My Keys.keychain-db", "plain",
+	want := []string{"/Volumes/r/Library/Keychains/login.keychain-db", "/Volumes/r/My Keys.keychain-db", "plain",
 		"single quoted", "esc aped", `a"b\c`}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q", got)

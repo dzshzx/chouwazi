@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 脚本与平台壳的检查：Shell 过 shellcheck，Swift 与 Kotlin 过函数圈复杂度上限（lizard），代码文件不超过行数上限。
-# Dart 由 flutter analyze 检查，Go 由 scripts/check-go.sh 检查，不在这里。
+# Dart 由 flutter analyze 检查，Go 由 scripts/check-go.sh 检查，不在这里；仓库约定的源码断言在 scripts/check-rules.sh，最后调用。
 # 用法：bash scripts/lint.sh（scripts/check.sh 调用它）。
 # 工具经 uvx 取，版本固定在 scripts/gatelib.sh。每一步直接调用工具并原样透出它的输出，非零即退出。
 # 兼容 macOS 自带的 bash 3.2（在本机 macOS 上经 scripts/check.sh 运行时可能用到它）。
@@ -67,4 +67,6 @@ fi
 collect '*.go' '*.sh' '*.bash' '*.swift' '*.kt' '*.kts' '*.dart'
 echo "== 代码文件不超过 $MAX_LINES 行"
 max_lines "${FILES[@]}"
+echo "== 仓库约定的源码断言（scripts/check-rules.sh）"
+bash scripts/check-rules.sh
 echo "lint: ok"

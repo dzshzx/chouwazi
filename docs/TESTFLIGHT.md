@@ -66,7 +66,6 @@ base64 只是编码，具有与原始签名文件相同的保密要求。GitHub 
 2. 由 Account Holder 到 App Store Connect 网页查看构建处理结果，处理完成后把构建加入测试组。外部测试可能需要 Beta App Review；App Store 上架还需补齐商店资料并单独提交审核。
 
 “上传被 Apple 接受”与“处理完成、TestFlight 可安装”是不同状态。[Apple 上传说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)明确要求构建先完成处理。
-签名材料、原始上传日志与 IPA 均不发布为 Actions artifacts。
 仍须按 [iOS 真机试用指南](../ios/DEVICE-TESTING.md) 验收多指、画面与震动。
 
 ## TestFlight 安装
