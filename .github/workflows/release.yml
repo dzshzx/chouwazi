@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       gate:
-        description: 跑全量检查；默认不跑，合入前检查与每晚 CI 已查过
+        description: 跑全量检查；默认不跑，合入前检查已查过
         type: boolean
         default: false
 permissions:
@@ -36,11 +36,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      # scripts/lint.sh fetches shellcheck and lizard through uvx.
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version: '0.13.9'
-          enable-cache: false
       # scripts/check.sh runs the Go on PATH; the go line of tool/go.mod pins it.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
