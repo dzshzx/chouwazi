@@ -18,7 +18,9 @@ fvm flutter analyze --no-pub
 fvm flutter test --no-pub
 
 while IFS= read -r -d '' f; do
-  [ -f "$f" ] && bash -n "$f"
+  if [ -f "$f" ]; then
+    bash -n "$f"
+  fi
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.sh' '*.bash')
 
 STATICCHECK="honnef.co/go/tools/cmd/staticcheck@v0.8.2"
