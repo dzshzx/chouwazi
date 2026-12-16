@@ -32,4 +32,4 @@ Runner 保持 Flutter 标准构建 scheme，CLI 通过 `--debug` 或 `--release`
 
 ## CI 产物
 
-每轮交付以 Actions 的源码 SHA、任务结论和实际下载文件为准；根 README 维护当前验证状态。
+每轮交付以 Actions 的源码 SHA、任务结论和实际下载文件为准。

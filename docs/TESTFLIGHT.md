@@ -1,7 +1,7 @@
 # 发版与 TestFlight 上传
 
 发版由 `.github/workflows/release.yml` 从已合入的 `main` 构建、签名并上传 iOS 包到 TestFlight。
-Flutter 版本由 `.fvmrc` 固定（见[构建指南](BUILDING.md#工具链)），Xcode 版本见 `release.yml`。编译、签名、上传与分发的验证状态统一见 [README 验证状态](../README.md#验证状态)。
+Flutter 版本由 `.fvmrc` 固定（见[构建指南](BUILDING.md#工具链)），Xcode 版本见 `release.yml`。构建与上传记录以 GitHub Actions 运行结果为准。
 
 ## 发版
 
@@ -81,7 +81,7 @@ base64 只是编码，具有与原始签名文件相同的保密要求。GitHub 
 
 ## 发版前后
 
-1. Flutter 升级后的首次发版前，先在新版本下手动跑通一次 `screenshots.yml`，结果记入 README「验证状态」；发版完成后把 `release.yml` 的结果一并记入。
+1. Flutter 升级后的首次发版前，先在新版本下手动跑通一次 `screenshots.yml` 并确认运行结果。
 2. 由 Account Holder 到 App Store Connect 网页查看构建处理结果，处理完成后把构建加入测试组。外部测试可能需要 Beta App Review；App Store 上架还需补齐商店资料并单独提交审核。
 
 “上传被 Apple 接受”与“处理完成、TestFlight 可安装”是不同状态。[Apple 上传说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)明确要求构建先完成处理。

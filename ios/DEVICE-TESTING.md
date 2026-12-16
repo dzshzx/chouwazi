@@ -1,6 +1,6 @@
 # iOS 真机试用指南
 
-已获内部测试邀请的用户可通过 [TestFlight](../docs/TESTFLIGHT.md#testflight-安装) 安装，无需自备 Mac；本地开发也可通过下述 Xcode 流程签名安装。最新编译与分发证据统一见[根 README](../README.md#验证状态)，已完成的设备验证见下方实测记录，完整验收范围按清单逐项记录。
+已获内部测试邀请的用户可通过 [TestFlight](../docs/TESTFLIGHT.md#testflight-安装) 安装，无需自备 Mac；本地开发也可通过下述 Xcode 流程签名安装。已完成的设备验证见下方实测记录，完整验收范围按清单逐项记录。
 
 ## 准备与安装
 
@@ -18,7 +18,7 @@
 
 ## CI 产物与适用范围
 
-当前工作流的 `chouwazi-ios-builds` artifact 包含以下文件。Actions 产物有保留期限，过期后可按对应源码重新构建。使用根 README 指向的构建，并核对源码 SHA 和版本。
+当前工作流的 `chouwazi-ios-builds` artifact 包含以下文件。Actions 产物有保留期限，过期后可按对应源码重新构建；下载后请核对对应 Actions 运行的源码 SHA 和版本。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -30,7 +30,7 @@
 - iPhone 18 Pro / iOS 27.0.1，应用 1.0.4 (5)，源码 `3f85685`。TestFlight 后台确认已安装；47.74 秒录屏展示首次启动、多指输入、倒计时、随机结果、再次抽选及简体中文隐私页。
 - 该机实际最多识别 5 个同时触点。维护者确认第六指是在倒计时结束前、抽选区域内加入；在同机 Safari 的[独立触点测试](https://patrickhlauke.github.io/touch/tracker/multi-touch-tracker.html)中也最多出现 5 个圆圈。该测试读取真实 `targetTouches` 列表。
 - Android 对照：维护者确认 Xiaomi 17 的应用可同时识别 10 点；本次未记录该设备的系统版本和构建号。
-- 软件边界验证：向实际 `GameScreen` 触点监听器输入 6 点和 10 点，两项测试均通过，末位触点可被选中；本记录基于的 Flutter 版本与当前状态见[根 README](../README.md#验证状态)。此项验证覆盖应用事件处理与界面状态，设备实际触点能力由真机结果记录。
+- 软件边界验证：向实际 `GameScreen` 触点监听器输入 6 点和 10 点，两项测试均通过，末位触点可被选中。此项验证覆盖应用事件处理与界面状态，设备实际触点能力由真机结果记录。
 - Flutter 3.27.4 对应引擎 `82bd5b7209295a5b7ff8cae0df96e7870171e3a5` 已在 [`FlutterViewController.loadView`](https://github.com/flutter/engine/blob/82bd5b7209295a5b7ff8cae0df96e7870171e3a5/shell/platform/darwin/ios/framework/Source/FlutterViewController.mm#L499) 开启 `multipleTouchEnabled`，并逐个转发 UIKit 提供的触点；应用的软件上限为 10。综合源码、软件边界测试与 Safari 对照，五点限制定位于该设备的 iOS 输入能力。触控芯片、固件与系统内部各自的限制仍缺少公开规格依据。
 - 触点测试应记录实际事件数量。WebKit 当前 [`navigator.maxTouchPoints`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/Navigator.cpp#L456) 在 iOS 分支返回固定值 5，不能单独据此判定某款设备的硬件能力。
 - 录屏 SHA256：`6e8e91d9fe5ae424c5aa63af57d6d6fbc5533716364acae8bc2df6a66b67cc7f`。视频已用于 App Review 补充材料。
@@ -66,4 +66,4 @@
 - 下载 zip 后无法安装：先区分模拟器产物与未签名真机产物；两者都不是可直接安装的已签名 IPA。
 - 曾能安装，后来不能启动：先查看签名或描述文件是否失效，通过自己的 Xcode/Team 重新签名运行；不要把这一现象直接判为应用逻辑崩溃。
 
-完成设备验收后，将实测记录与问题结论写入本文件，并同步根 README 的「验证状态」。
+完成设备验收后，将实测记录与问题结论写入本文件。
