@@ -4,6 +4,7 @@ import 'dart:math';
 /// 单轮抽选在所有平台上均使用触点标识与单一单调截止时间。
 class DrawRound {
   DrawRound({int Function(int)? choose})
+    // 默认必须用 Random.secure() 保证等概率（单测注入确定性 choose，不覆盖此默认实现）。
     : _choose = choose ?? Random.secure().nextInt;
 
   static const limit = 10;

@@ -38,6 +38,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final GameSession _session = widget.session ?? GameSession();
+  // 必须使用单调 Stopwatch 计时，避免系统校时跳变导致倒计时错乱（单测经 widget.clock 注入）。
   final Stopwatch _clock = Stopwatch()..start();
   late final Ticker _ticker;
   Duration? _lastDeadline;

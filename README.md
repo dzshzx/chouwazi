@@ -14,7 +14,6 @@ Android/iOS 离线多指抽选应用（Flutter），无账号无广告（[支持
 Android 6.0+ / iOS 15+；先装 [fvm](https://github.com/btwld/fvm)（版本见 `.fvmrc`）。
 
 ```sh
-bash scripts/check.sh  # 源码检查
 fvm flutter pub get --enforce-lockfile
 fvm flutter run
 fvm flutter build apk --release
