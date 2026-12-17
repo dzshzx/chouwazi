@@ -12,7 +12,7 @@ gh workflow run release.yml --ref main -f bump=patch
 ```
 
 - `bump` 取 `patch`（默认）、`minor` 或 `major`。`minor` 用于用户能感知的新能力，`major` 用于破坏性变化（含 0.x→1.0），这两档须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用 `patch`。
-- 默认不跑检查，直接构建、发布：每个提交合入时已过 `wt land` 的检查，手动触发的 `build.yml` 也跑它。要跑时加 `-f gate=true`，检查没过就不发布。
+- 默认不跑检查，直接构建、发布：每个提交合入主分支前均须通过 `scripts/check.sh` 检查，手动触发的 `build.yml` 也会跑它。要跑时加 `-f gate=true`，检查没过就不发布。
 - 加 `-f dry_run=true` 是预演，可在任意分支运行：带新版本号构建未签名的 iOS 真机包并核对产物版本，在运行摘要里列出将要发布的版本、源提交和产物 sha256；不进受保护环境、不签名、不打 tag、不上传。
 - 正式发版只能在 `main` 上运行；`main` 的头提交已带纯 `vX.Y.Z` tag 时直接失败，说明这个提交已发过版。
 
@@ -59,7 +59,7 @@ openssl pkcs12 -export \
 
 这只改变 `.p12` 的封装，保留同一证书和私钥。本次 OpenSSL 4.0.3 默认导出文件可被云端 OpenSSL 解密，但 `security import` 报 MAC 校验失败；使用以上封装后，macOS 15.7.9 已成功完成签名归档和导出。遇到同类问题先对同一文件和同一密码核对 OpenSSL 校验与钥匙串导入结果，避免重建或撤销证书。
 
-恢复资料保存在私有凭据库的独立条目（条目与附件清单见内部 secret 清单）；当前 CI 使用兼容封装的 p12 与 provisioning profile，原始封装另行保留，恢复时使用已验证的兼容附件。签名材料变更后，须同步受保护环境并验证备份可读。
+签名恢复材料应离线妥善备份；当前 CI 使用兼容封装的 p12 与 provisioning profile，恢复时须使用已验证的兼容封装。签名材料变更后，须同步受保护环境并验证备份可读。
 
 ## 配置 GitHub secrets
 
