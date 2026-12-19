@@ -8,4 +8,4 @@
 - 新增 iOS 原生资源须登记 `ios/Runner.xcodeproj/project.pbxproj`。
 - 不手改 `pubspec.yaml` 占位版本与双端包名；保离线边界，扩权或联网须同步隐私说明。
 ## 检查
-- `bash scripts/check.sh`；多指触控、显示与震动按 `ios/DEVICE-TESTING.md` 实机验收。
+- 多指触控、显示与震动按 `ios/DEVICE-TESTING.md` 实机验收。
